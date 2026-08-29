@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, googleProvider, db } from '../firebase/config';
 
@@ -16,6 +16,14 @@ export function AuthProvider({ children }) {
 
   async function loginWithGoogle() {
     return signInWithPopup(auth, googleProvider);
+  }
+
+  function loginWithEmail(email, password) {
+    return signInWithEmailAndPassword(auth, email, password);
+  }
+
+  function registerWithEmail(email, password) {
+    return createUserWithEmailAndPassword(auth, email, password);
   }
 
   function logout() {
@@ -51,6 +59,8 @@ export function AuthProvider({ children }) {
     userData,
     setUserData, // Allow updating user data locally after onboarding
     loginWithGoogle,
+    loginWithEmail,
+    registerWithEmail,
     logout
   };
 
