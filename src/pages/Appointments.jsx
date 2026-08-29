@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase/config';
-import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
-import { Plus, X, Calendar as CalendarIcon, Clock, Mail } from 'lucide-react';
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { Plus, X, Calendar as CalendarIcon, Clock, Mail, Pencil, Trash2 } from 'lucide-react';
 
 export default function Appointments() {
   const { userData } = useAuth();
@@ -11,6 +11,7 @@ export default function Appointments() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   
   // Notification Simulation State
   const [emailNotification, setEmailNotification] = useState(null);
@@ -70,32 +71,68 @@ export default function Appointments() {
       
       const selectedPatient = patients.find(p => p.id === formData.patientId);
 
-      await addDoc(collection(db, 'appointments'), {
-        clinicId: userData.clinicId,
-        patientId: formData.patientId,
-        date: formData.date,
-        time: formData.time,
-        reason: formData.reason,
-        status: 'scheduled',
-        createdAt: serverTimestamp()
-      });
-      
-      setIsModalOpen(false);
-      
-      // Simular Cloud Function Wow Effect
-      if (selectedPatient && selectedPatient.email) {
-        setEmailNotification(`¡Magia! Se ha "enviado" un correo automático a ${selectedPatient.email} con los detalles de su cita.`);
-        setTimeout(() => setEmailNotification(null), 5000);
+      if (editingId) {
+        const docRef = doc(db, 'appointments', editingId);
+        await updateDoc(docRef, {
+          patientId: formData.patientId,
+          date: formData.date,
+          time: formData.time,
+          reason: formData.reason
+        });
+      } else {
+        await addDoc(collection(db, 'appointments'), {
+          clinicId: userData.clinicId,
+          patientId: formData.patientId,
+          date: formData.date,
+          time: formData.time,
+          reason: formData.reason,
+          status: 'scheduled',
+          createdAt: serverTimestamp()
+        });
+        
+        // Simular Cloud Function Wow Effect sólo al crear nueva cita
+        if (selectedPatient && selectedPatient.email) {
+          setEmailNotification(`¡Magia! Se ha "enviado" un correo automático a ${selectedPatient.email} con los detalles de su cita.`);
+          setTimeout(() => setEmailNotification(null), 5000);
+        }
       }
-
-      setFormData({ patientId: '', date: '', time: '', reason: '' });
+      
+      closeModal();
       fetchData();
     } catch (error) {
-      console.error('Error adding appointment', error);
+      console.error('Error saving appointment', error);
       alert('Error al guardar la cita');
     } finally {
       setFormLoading(false);
     }
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm('¿Estás seguro de que deseas cancelar/eliminar esta cita?')) return;
+    try {
+      await deleteDoc(doc(db, 'appointments', id));
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting appointment', error);
+      alert('Error al eliminar la cita');
+    }
+  }
+
+  function openEditModal(app) {
+    setFormData({
+      patientId: app.patientId,
+      date: app.date,
+      time: app.time,
+      reason: app.reason || ''
+    });
+    setEditingId(app.id);
+    setIsModalOpen(true);
+  }
+
+  function closeModal() {
+    setIsModalOpen(false);
+    setEditingId(null);
+    setFormData({ patientId: '', date: '', time: '', reason: '' });
   }
 
   return (
@@ -129,6 +166,7 @@ export default function Appointments() {
                 <th>Fecha y Hora</th>
                 <th>Motivo</th>
                 <th>Estado</th>
+                <th style={{ width: '100px', textAlign: 'right' }}>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -149,6 +187,16 @@ export default function Appointments() {
                   <td>
                     <span style={{ display: 'inline-block', padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--accent-primary)', fontWeight: '600' }}>Programada</span>
                   </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                      <button className="action-btn" onClick={() => openEditModal(app)} title="Editar">
+                        <Pencil size={18} />
+                      </button>
+                      <button className="action-btn delete" onClick={() => handleDelete(app.id)} title="Eliminar">
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -160,8 +208,8 @@ export default function Appointments() {
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(8px)' }}>
           <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '500px', padding: '2rem', margin: '1rem', background: 'var(--bg-base)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ margin: 0 }}>Agendar Nueva Cita</h2>
-              <button onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
+              <h2 style={{ margin: 0 }}>{editingId ? 'Editar Cita' : 'Agendar Nueva Cita'}</h2>
+              <button onClick={closeModal} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
             </div>
             
             <form onSubmit={handleSubmit}>
@@ -190,9 +238,9 @@ export default function Appointments() {
                 <textarea required className="input-field" rows="3" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})} placeholder="Ej. Chequeo general, Dolor de cabeza..."></textarea>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancelar</button>
+                <button type="button" className="btn btn-outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="btn btn-primary" disabled={formLoading || patients.length === 0}>
-                  {formLoading ? 'Guardando...' : 'Agendar Cita'}
+                  {formLoading ? 'Guardando...' : (editingId ? 'Guardar Cambios' : 'Agendar Cita')}
                 </button>
               </div>
             </form>

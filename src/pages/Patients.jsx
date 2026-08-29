@@ -2,14 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase/config';
-import { collection, query, where, getDocs, addDoc, serverTimestamp, orderBy } from 'firebase/firestore';
-import { Plus, X, Search } from 'lucide-react';
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { Plus, X, Search, Pencil, Trash2 } from 'lucide-react';
 
 export default function Patients() {
   const { userData } = useAuth();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   
   // Form state
   const [formData, setFormData] = useState({
@@ -27,8 +28,7 @@ export default function Patients() {
       setLoading(true);
       const q = query(
         collection(db, 'patients'), 
-        where('clinicId', '==', userData.clinicId),
-        // orderBy('createdAt', 'desc') // Need index for this, let's keep it simple for now
+        where('clinicId', '==', userData.clinicId)
       );
       const querySnapshot = await getDocs(q);
       const patientsList = querySnapshot.docs.map(doc => ({
@@ -49,21 +49,57 @@ export default function Patients() {
 
     try {
       setFormLoading(true);
-      await addDoc(collection(db, 'patients'), {
-        clinicId: userData.clinicId,
-        ...formData,
-        age: parseInt(formData.age, 10),
-        createdAt: serverTimestamp()
-      });
-      setIsModalOpen(false);
-      setFormData({ name: '', email: '', phone: '', age: '', notes: '' });
+      if (editingId) {
+        const docRef = doc(db, 'patients', editingId);
+        await updateDoc(docRef, {
+          ...formData,
+          age: parseInt(formData.age, 10)
+        });
+      } else {
+        await addDoc(collection(db, 'patients'), {
+          clinicId: userData.clinicId,
+          ...formData,
+          age: parseInt(formData.age, 10),
+          createdAt: serverTimestamp()
+        });
+      }
+      closeModal();
       fetchPatients();
     } catch (error) {
-      console.error('Error adding patient', error);
+      console.error('Error saving patient', error);
       alert('Error al guardar el paciente');
     } finally {
       setFormLoading(false);
     }
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm('¿Estás seguro de que deseas eliminar este paciente? Esta acción no se puede deshacer.')) return;
+    try {
+      await deleteDoc(doc(db, 'patients', id));
+      fetchPatients();
+    } catch (error) {
+      console.error('Error deleting patient', error);
+      alert('Error al eliminar el paciente');
+    }
+  }
+
+  function openEditModal(patient) {
+    setFormData({
+      name: patient.name,
+      email: patient.email || '',
+      phone: patient.phone,
+      age: patient.age,
+      notes: patient.notes || ''
+    });
+    setEditingId(patient.id);
+    setIsModalOpen(true);
+  }
+
+  function closeModal() {
+    setIsModalOpen(false);
+    setEditingId(null);
+    setFormData({ name: '', email: '', phone: '', age: '', notes: '' });
   }
 
   return (
@@ -90,6 +126,7 @@ export default function Patients() {
                 <th>Contacto</th>
                 <th>Edad</th>
                 <th>Notas Médicas</th>
+                <th style={{ width: '100px', textAlign: 'right' }}>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -104,6 +141,16 @@ export default function Patients() {
                   <td style={{ maxWidth: '200px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {patient.notes || '-'}
                   </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                      <button className="action-btn" onClick={() => openEditModal(patient)} title="Editar">
+                        <Pencil size={18} />
+                      </button>
+                      <button className="action-btn delete" onClick={() => handleDelete(patient.id)} title="Eliminar">
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -115,8 +162,8 @@ export default function Patients() {
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(8px)' }}>
           <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '500px', padding: '2rem', margin: '1rem', background: 'var(--bg-base)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ margin: 0 }}>Registrar Paciente</h2>
-              <button onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
+              <h2 style={{ margin: 0 }}>{editingId ? 'Editar Paciente' : 'Registrar Paciente'}</h2>
+              <button onClick={closeModal} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
             </div>
             
             <form onSubmit={handleSubmit}>
@@ -143,7 +190,7 @@ export default function Patients() {
                 <textarea className="input-field" rows="3" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})}></textarea>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancelar</button>
+                <button type="button" className="btn btn-outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="btn btn-primary" disabled={formLoading}>
                   {formLoading ? 'Guardando...' : 'Guardar Paciente'}
                 </button>
