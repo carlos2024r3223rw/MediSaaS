@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase/config';
 import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { Plus, X, Calendar as CalendarIcon, Clock, Mail, Pencil, Trash2 } from 'lucide-react';
+import { Plus, X, Calendar as CalendarIcon, Clock, Mail, Pencil, Trash2, ChevronDown } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function Appointments() {
   const { userData } = useAuth();
@@ -21,6 +22,9 @@ export default function Appointments() {
     patientId: '', date: '', time: '', reason: ''
   });
   const [formLoading, setFormLoading] = useState(false);
+  
+  // Custom dropdown state
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -65,6 +69,17 @@ export default function Appointments() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!userData?.clinicId) return;
+    
+    if (!formData.patientId) {
+      return Swal.fire({
+        title: 'Atención',
+        text: 'Debes seleccionar un paciente.',
+        icon: 'warning',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)'
+      });
+    }
 
     try {
       setFormLoading(true);
@@ -97,24 +112,73 @@ export default function Appointments() {
         }
       }
       
+      Swal.fire({
+        title: editingId ? '¡Actualizada!' : '¡Agendada!',
+        text: editingId ? 'La cita se ha actualizado correctamente.' : 'La cita se ha agendado correctamente.',
+        icon: 'success',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)',
+        timer: 2000,
+        showConfirmButton: false
+      });
+      
       closeModal();
       fetchData();
     } catch (error) {
       console.error('Error saving appointment', error);
-      alert('Error al guardar la cita');
+      Swal.fire({
+        title: 'Error',
+        text: 'Ocurrió un error al guardar la cita.',
+        icon: 'error',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)'
+      });
     } finally {
       setFormLoading(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!window.confirm('¿Estás seguro de que deseas cancelar/eliminar esta cita?')) return;
+    const result = await Swal.fire({
+      title: '¿Estás seguro?',
+      text: "La cita será eliminada de forma permanente.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'var(--danger)',
+      cancelButtonColor: '#4b5563',
+      confirmButtonText: 'Sí, cancelar cita',
+      cancelButtonText: 'No, mantener',
+      background: 'var(--bg-base)',
+      color: 'var(--text-primary)'
+    });
+
+    if (!result.isConfirmed) return;
+    
     try {
       await deleteDoc(doc(db, 'appointments', id));
       fetchData();
+      Swal.fire({
+        title: '¡Eliminada!',
+        text: 'La cita ha sido eliminada.',
+        icon: 'success',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)',
+        timer: 2000,
+        showConfirmButton: false
+      });
     } catch (error) {
       console.error('Error deleting appointment', error);
-      alert('Error al eliminar la cita');
+      Swal.fire({
+        title: 'Error',
+        text: 'Hubo un problema al eliminar la cita.',
+        icon: 'error',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)'
+      });
     }
   }
 
@@ -133,6 +197,7 @@ export default function Appointments() {
     setIsModalOpen(false);
     setEditingId(null);
     setFormData({ patientId: '', date: '', time: '', reason: '' });
+    setIsDropdownOpen(false);
   }
 
   return (
@@ -206,21 +271,51 @@ export default function Appointments() {
 
       {isModalOpen && createPortal(
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(8px)' }}>
-          <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '500px', padding: '2rem', margin: '1rem', background: 'var(--bg-base)' }}>
+          <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '500px', padding: '2rem', margin: '1rem', background: 'var(--bg-base)', overflow: 'visible' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ margin: 0 }}>{editingId ? 'Editar Cita' : 'Agendar Nueva Cita'}</h2>
-              <button onClick={closeModal} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
+              <button type="button" onClick={closeModal} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
             </div>
             
             <form onSubmit={handleSubmit}>
-              <div className="input-group">
+              <div className="input-group" style={{ position: 'relative' }}>
                 <label className="input-label">Paciente</label>
-                <select required className="input-field" value={formData.patientId} onChange={e => setFormData({...formData, patientId: e.target.value})}>
-                  <option value="" disabled>Selecciona un paciente</option>
-                  {patients.map(p => (
-                    <option key={p.id} value={p.id}>{p.name} {p.email ? `(${p.email})` : ''}</option>
-                  ))}
-                </select>
+                <div 
+                  className="input-field" 
+                  style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                >
+                  {formData.patientId ? (
+                    <span style={{ color: 'var(--text-primary)' }}>{patients.find(p => p.id === formData.patientId)?.name}</span>
+                  ) : (
+                    <span style={{ color: 'var(--text-secondary)' }}>Selecciona un paciente</span>
+                  )}
+                  <ChevronDown size={18} style={{ color: 'var(--text-secondary)', transform: isDropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                </div>
+                
+                {isDropdownOpen && (
+                  <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--bg-surface)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid var(--glass-border)', borderRadius: '12px', marginTop: '0.5rem', maxHeight: '200px', overflowY: 'auto', zIndex: 100, boxShadow: 'var(--glass-shadow)' }}>
+                    {patients.length === 0 ? (
+                      <div style={{ padding: '1rem', color: 'var(--text-secondary)', textAlign: 'center', fontSize: '0.875rem' }}>No hay pacientes registrados</div>
+                    ) : (
+                      patients.map(p => (
+                        <div 
+                          key={p.id} 
+                          style={{ padding: '0.75rem 1rem', cursor: 'pointer', borderBottom: '1px solid rgba(255,255,255,0.05)', transition: 'background 0.2s' }}
+                          onClick={() => {
+                            setFormData({...formData, patientId: p.id});
+                            setIsDropdownOpen(false);
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        >
+                          <div style={{ fontWeight: '500', color: 'var(--text-primary)' }}>{p.name}</div>
+                          {p.email && <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{p.email}</div>}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
                 {patients.length === 0 && <span style={{ fontSize: '0.75rem', color: 'var(--danger)' }}>Primero debes registrar pacientes.</span>}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>

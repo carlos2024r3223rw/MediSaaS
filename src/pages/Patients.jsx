@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase/config';
 import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { Plus, X, Search, Pencil, Trash2 } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function Patients() {
   const { userData } = useAuth();
@@ -63,24 +64,74 @@ export default function Patients() {
           createdAt: serverTimestamp()
         });
       }
+      
+      Swal.fire({
+        title: editingId ? '¡Actualizado!' : '¡Guardado!',
+        text: editingId ? 'Paciente actualizado correctamente.' : 'Paciente registrado correctamente.',
+        icon: 'success',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)',
+        timer: 2000,
+        showConfirmButton: false
+      });
+
       closeModal();
       fetchPatients();
     } catch (error) {
       console.error('Error saving patient', error);
-      alert('Error al guardar el paciente');
+      Swal.fire({
+        title: 'Error',
+        text: 'Ocurrió un error al guardar el paciente.',
+        icon: 'error',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)'
+      });
     } finally {
       setFormLoading(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!window.confirm('¿Estás seguro de que deseas eliminar este paciente? Esta acción no se puede deshacer.')) return;
+    const result = await Swal.fire({
+      title: '¿Estás seguro?',
+      text: "El paciente será eliminado de forma permanente.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'var(--danger)',
+      cancelButtonColor: '#4b5563',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      background: 'var(--bg-base)',
+      color: 'var(--text-primary)'
+    });
+
+    if (!result.isConfirmed) return;
+
     try {
       await deleteDoc(doc(db, 'patients', id));
       fetchPatients();
+      Swal.fire({
+        title: '¡Eliminado!',
+        text: 'El paciente ha sido eliminado.',
+        icon: 'success',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)',
+        timer: 2000,
+        showConfirmButton: false
+      });
     } catch (error) {
       console.error('Error deleting patient', error);
-      alert('Error al eliminar el paciente');
+      Swal.fire({
+        title: 'Error',
+        text: 'Hubo un problema al eliminar el paciente.',
+        icon: 'error',
+        background: 'var(--bg-base)',
+        color: 'var(--text-primary)',
+        confirmButtonColor: 'var(--accent-primary)'
+      });
     }
   }
 
