@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase/config';
@@ -7,6 +8,7 @@ import { Plus, X, Search, Pencil, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 export default function Patients() {
+  const { t } = useLanguage();
   const { userData } = useAuth();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,8 +68,8 @@ export default function Patients() {
       }
       
       Swal.fire({
-        title: editingId ? '¡Actualizado!' : '¡Guardado!',
-        text: editingId ? 'Paciente actualizado correctamente.' : 'Paciente registrado correctamente.',
+        title: editingId ? t('¡Actualizado!') : t('¡Guardado!'),
+        text: editingId ? t('Paciente actualizado correctamente.') : t('Paciente registrado correctamente.'),
         icon: 'success',
         background: 'var(--bg-base)',
         color: 'var(--text-primary)',
@@ -81,8 +83,8 @@ export default function Patients() {
     } catch (error) {
       console.error('Error saving patient', error);
       Swal.fire({
-        title: 'Error',
-        text: 'Ocurrió un error al guardar el paciente.',
+        title: t('Error'),
+        text: t('Ocurrió un error al guardar el paciente.'),
         icon: 'error',
         background: 'var(--bg-base)',
         color: 'var(--text-primary)',
@@ -95,14 +97,14 @@ export default function Patients() {
 
   async function handleDelete(id) {
     const result = await Swal.fire({
-      title: '¿Estás seguro?',
-      text: "El paciente será eliminado de forma permanente.",
+      title: t('¿Estás seguro?'),
+      text: t('El paciente será eliminado de forma permanente.'),
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: 'var(--danger)',
       cancelButtonColor: '#4b5563',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
+      confirmButtonText: t('Sí, eliminar'),
+      cancelButtonText: t('Cancelar'),
       background: 'var(--bg-base)',
       color: 'var(--text-primary)'
     });
@@ -113,8 +115,8 @@ export default function Patients() {
       await deleteDoc(doc(db, 'patients', id));
       fetchPatients();
       Swal.fire({
-        title: '¡Eliminado!',
-        text: 'El paciente ha sido eliminado.',
+        title: t('¡Eliminado!'),
+        text: t('El paciente ha sido eliminado.'),
         icon: 'success',
         background: 'var(--bg-base)',
         color: 'var(--text-primary)',
@@ -125,8 +127,8 @@ export default function Patients() {
     } catch (error) {
       console.error('Error deleting patient', error);
       Swal.fire({
-        title: 'Error',
-        text: 'Hubo un problema al eliminar el paciente.',
+        title: t('Error'),
+        text: t('Hubo un problema al eliminar el paciente.'),
         icon: 'error',
         background: 'var(--bg-base)',
         color: 'var(--text-primary)',
@@ -156,28 +158,28 @@ export default function Patients() {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', margin: 0 }}>Pacientes</h1>
+        <h1 style={{ fontSize: '2rem', margin: 0 }}>{t('Pacientes')}</h1>
         <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}>
-          <Plus size={20} /> Nuevo Paciente
+          <Plus size={20} /> {t('Nuevo Paciente')}
         </button>
       </div>
 
       <div className="table-container glass-panel">
         {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center' }}>Cargando pacientes...</div>
+          <div style={{ padding: '2rem', textAlign: 'center' }}>{t('Cargando pacientes...')}</div>
         ) : patients.length === 0 ? (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            No tienes pacientes registrados aún.
+            {t('No tienes pacientes registrados aún.')}
           </div>
         ) : (
           <table>
             <thead>
               <tr>
-                <th>Nombre</th>
-                <th>Contacto</th>
-                <th>Edad</th>
-                <th>Notas Médicas</th>
-                <th style={{ width: '100px', textAlign: 'right' }}>Acciones</th>
+                <th>{t('Nombre')}</th>
+                <th>{t('Contacto')}</th>
+                <th>{t('Edad')}</th>
+                <th>{t('Notas Médicas')}</th>
+                <th style={{ width: '100px', textAlign: 'right' }}>{t('Acciones')}</th>
               </tr>
             </thead>
             <tbody>
@@ -194,10 +196,10 @@ export default function Patients() {
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                      <button className="action-btn" onClick={() => openEditModal(patient)} title="Editar">
+                      <button className="action-btn" onClick={() => openEditModal(patient)} title={t('Editar')}>
                         <Pencil size={18} />
                       </button>
-                      <button className="action-btn delete" onClick={() => handleDelete(patient.id)} title="Eliminar">
+                      <button className="action-btn delete" onClick={() => handleDelete(patient.id)} title={t('Eliminar')}>
                         <Trash2 size={18} />
                       </button>
                     </div>
@@ -213,37 +215,37 @@ export default function Patients() {
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(8px)' }}>
           <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '500px', padding: '2rem', margin: '1rem', background: 'var(--bg-base)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ margin: 0 }}>{editingId ? 'Editar Paciente' : 'Registrar Paciente'}</h2>
+              <h2 style={{ margin: 0 }}>{editingId ? t('Editar Paciente') : t('Registrar Paciente')}</h2>
               <button onClick={closeModal} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
             </div>
             
             <form onSubmit={handleSubmit}>
               <div className="input-group">
-                <label className="input-label">Nombre Completo</label>
+                <label className="input-label">{t('Nombre Completo')}</label>
                 <input required className="input-field" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="input-group">
-                  <label className="input-label">Teléfono</label>
+                  <label className="input-label">{t('Teléfono')}</label>
                   <input required type="tel" className="input-field" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
                 </div>
                 <div className="input-group">
-                  <label className="input-label">Edad</label>
+                  <label className="input-label">{t('Edad')}</label>
                   <input required type="number" min="0" className="input-field" value={formData.age} onChange={e => setFormData({...formData, age: e.target.value})} />
                 </div>
               </div>
               <div className="input-group">
-                <label className="input-label">Correo Electrónico</label>
+                <label className="input-label">{t('Correo Electrónico')}</label>
                 <input type="email" className="input-field" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
               </div>
               <div className="input-group">
-                <label className="input-label">Notas Médicas / Antecedentes</label>
+                <label className="input-label">{t('Notas Médicas / Antecedentes')}</label>
                 <textarea className="input-field" rows="3" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})}></textarea>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                <button type="button" className="btn btn-outline" onClick={closeModal}>Cancelar</button>
+                <button type="button" className="btn btn-outline" onClick={closeModal}>{t('Cancelar')}</button>
                 <button type="submit" className="btn btn-primary" disabled={formLoading}>
-                  {formLoading ? 'Guardando...' : 'Guardar Paciente'}
+                  {formLoading ? t('Guardando...') : t('Guardar Paciente')}
                 </button>
               </div>
             </form>

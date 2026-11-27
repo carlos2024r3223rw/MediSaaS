@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageSwitcher from './LanguageSwitcher';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { LayoutDashboard, Users, Calendar, LogOut, Menu, X } from 'lucide-react';
 
 export default function DashboardLayout() {
+  const { t } = useLanguage();
   const { logout, currentUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigation = [
-    { name: 'Panel Principal', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Pacientes', href: '/dashboard/patients', icon: Users },
-    { name: 'Citas Médicas', href: '/dashboard/appointments', icon: Calendar },
+    { name: t('Panel Principal'), href: '/dashboard', icon: LayoutDashboard },
+    { name: t('Pacientes'), href: '/dashboard/patients', icon: Users },
+    { name: t('Citas Médicas'), href: '/dashboard/appointments', icon: Calendar },
   ];
 
   async function handleLogout() {
@@ -63,6 +66,7 @@ export default function DashboardLayout() {
         </nav>
 
         <div style={{ padding: '1.5rem', borderTop: '1px solid var(--glass-border)' }}>
+          <LanguageSwitcher />
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
              <img 
                src={currentUser?.photoURL || 'https://via.placeholder.com/40'} 
@@ -77,7 +81,7 @@ export default function DashboardLayout() {
           </div>
           <button onClick={handleLogout} className="btn btn-outline" style={{ width: '100%', display: 'flex', justifyContent: 'center', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.2)' }}>
             <LogOut size={18} />
-            Cerrar Sesión
+            {t('Cerrar Sesión')}
           </button>
         </div>
       </aside>

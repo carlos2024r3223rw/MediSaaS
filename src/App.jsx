@@ -1,6 +1,7 @@
 import React from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './pages/Login';
 import Onboarding from './pages/Onboarding';
@@ -11,6 +12,7 @@ import Appointments from './pages/Appointments';
 
 function App() {
   return (
+    <LanguageProvider>
     <AuthProvider>
       <HashRouter>
         <Routes>
@@ -36,6 +38,7 @@ function App() {
         </Routes>
       </HashRouter>
     </AuthProvider>
+    </LanguageProvider>
   );
 }
 

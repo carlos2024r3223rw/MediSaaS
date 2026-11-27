@@ -309,3 +309,45 @@ tr:hover td {
   background: rgba(239, 68, 68, 0.1);
   color: var(--danger);
 }
+
+/* Compact language control in the sidebar and authentication screens. */
+.language-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.language-switcher-compact {
+  justify-content: flex-end;
+  margin: -1.25rem -1.25rem 1rem 0;
+}
+.language-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+}
+.language-options button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.2rem 0.35rem;
+  border-radius: 5px;
+}
+.language-options button[aria-pressed="true"] {
+  color: white;
+  background: var(--accent-primary);
+}
+.language-options button:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
