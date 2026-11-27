@@ -13,8 +13,6 @@ A web app for independent medical practices and small clinics to manage patients
 - View patient totals and today's appointment count on the dashboard.
 - Switch the interface between English and Spanish. English is the default language, and the selected language is saved in the browser.
 
-Appointment creation displays an email notification preview in the interface. The app does not send an actual email.
-
 ## Tech stack
 
 - React 19 and Vite 8

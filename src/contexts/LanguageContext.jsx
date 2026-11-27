@@ -78,7 +78,6 @@ const english = {
   "¡Eliminada!": "Deleted!",
   "La cita ha sido eliminada.": "The appointment has been deleted.",
   "Hubo un problema al eliminar la cita.": "There was a problem deleting the appointment.",
-  "¡Magia! Se ha \"enviado\" un correo automático a {email} con los detalles de su cita.": "Magic! An automated email was \"sent\" to {email} with the appointment details.",
   "Bienvenido a MediSaaS": "Welcome to MediSaaS",
   "Gestiona tu consultorio médico de forma segura.": "Manage your medical practice securely.",
   "Error al iniciar sesión con Google. ": "Could not sign in with Google. ",

@@ -3,8 +3,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase/config';
-import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { Plus, X, Calendar as CalendarIcon, Clock, Mail, Pencil, Trash2, ChevronDown } from 'lucide-react';
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { Plus, X, Calendar as CalendarIcon, Clock, Pencil, Trash2, ChevronDown } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 export default function Appointments() {
@@ -16,9 +16,6 @@ export default function Appointments() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   
-  // Notification Simulation State
-  const [emailNotification, setEmailNotification] = useState(null);
-
   // Form state
   const [formData, setFormData] = useState({
     patientId: '', date: '', time: '', reason: ''
@@ -52,8 +49,7 @@ export default function Appointments() {
         return {
           id: docSnap.id,
           ...data,
-          patientName: patientData ? patientData.name : null,
-          patientEmail: patientData ? patientData.email : ''
+          patientName: patientData ? patientData.name : null
         };
       }));
       
@@ -86,8 +82,6 @@ export default function Appointments() {
     try {
       setFormLoading(true);
       
-      const selectedPatient = patients.find(p => p.id === formData.patientId);
-
       if (editingId) {
         const docRef = doc(db, 'appointments', editingId);
         await updateDoc(docRef, {
@@ -107,11 +101,6 @@ export default function Appointments() {
           createdAt: serverTimestamp()
         });
         
-        // Simular Cloud Function Wow Effect sólo al crear nueva cita
-        if (selectedPatient && selectedPatient.email) {
-          setEmailNotification(selectedPatient.email);
-          setTimeout(() => setEmailNotification(null), 5000);
-        }
       }
       
       Swal.fire({
@@ -210,13 +199,6 @@ export default function Appointments() {
           <Plus size={20} /> {t('Agendar Cita')}
         </button>
       </div>
-
-      {emailNotification && (
-        <div className="animate-fade-in" style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--success)', color: 'var(--success)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Mail size={20} />
-          <span>{t('¡Magia! Se ha "enviado" un correo automático a {email} con los detalles de su cita.', { email: emailNotification })}</span>
-        </div>
-      )}
 
       <div className="table-container glass-panel">
         {loading ? (
