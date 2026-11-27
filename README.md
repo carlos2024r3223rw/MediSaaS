@@ -19,9 +19,9 @@ Replace each placeholder URL below with the link to its uploaded screenshot. The
 
 | Screen | Screenshot |
 |---|---|
-| Login | ![Login screen](<img width="1881" height="963" alt="image" src="https://github.com/user-attachments/assets/c88d4d73-0a11-4b4b-82df-381e94e9dd5d" /> |
-| Dashboard | ![Dashboard](PASTE_DASHBOARD_IMAGE_URL_HERE) |
-| Create a patient | ![Patient creation form](PASTE_PATIENT_IMAGE_URL_HERE) |
+| Login | ![Login screen]<img width="1881" height="963" alt="image" src="https://github.com/user-attachments/assets/c88d4d73-0a11-4b4b-82df-381e94e9dd5d" /> |
+| Dashboard | ![Dashboard]<img width="1883" height="967" alt="image" src="https://github.com/user-attachments/assets/cc4cb251-8106-49e6-8f54-7ce9a24239a0" /> |
+| Create a patient | ![Patient creation form]<img width="1860" height="921" alt="image" src="https://github.com/user-attachments/assets/44b93ddd-ef57-4d2a-947f-e046cf791ab1" />|
 | Create an appointment | ![Appointment creation form](PASTE_APPOINTMENT_IMAGE_URL_HERE) |
 
 ## Tech stack
