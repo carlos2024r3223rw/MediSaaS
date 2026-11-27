@@ -60,7 +60,7 @@ export default function DashboardHome() {
       </div>
       
       <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
-        <h3 style={{ marginBottom: '1rem' }}>{t('Configuración Completada 🎉')}</h3>
+        <h3 style={{ marginBottom: '1rem' }}>{t('Configuración Completada')}</h3>
         <p>{t('Tu clínica está lista. Usa el menú lateral para gestionar tus pacientes y agenda diaria de forma segura.')}</p>
       </div>
     </div>

@@ -13,7 +13,7 @@ const english = {
   "Bienvenido de vuelta. Aquí está el resumen de hoy para tu clínica.": "Welcome back. Here is today's overview for your clinic.",
   "Pacientes Totales": "Total Patients",
   "Citas Hoy": "Today's Appointments",
-  "Configuración Completada 🎉": "Setup Complete 🎉",
+  "Configuración Completada": "Setup Complete",
   "Tu clínica está lista. Usa el menú lateral para gestionar tus pacientes y agenda diaria de forma segura.": "Your clinic is ready. Use the sidebar to manage your patients and daily schedule securely.",
   "Nuevo Paciente": "New Patient",
   "Cargando pacientes...": "Loading patients...",
