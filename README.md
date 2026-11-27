@@ -13,6 +13,17 @@ A web app for independent medical practices and small clinics to manage patients
 - View patient totals and today's appointment count on the dashboard.
 - Switch the interface between English and Spanish. English is the default language, and the selected language is saved in the browser.
 
+## Screenshots
+
+Replace each placeholder URL below with the link to its uploaded screenshot. The images will then appear in this table.
+
+| Screen | Screenshot |
+|---|---|
+| Login | ![Login screen](PASTE_LOGIN_IMAGE_URL_HERE) |
+| Dashboard | ![Dashboard](PASTE_DASHBOARD_IMAGE_URL_HERE) |
+| Create a patient | ![Patient creation form](PASTE_PATIENT_IMAGE_URL_HERE) |
+| Create an appointment | ![Appointment creation form](PASTE_APPOINTMENT_IMAGE_URL_HERE) |
+
 ## Tech stack
 
 - React 19 and Vite 8
